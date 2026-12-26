@@ -1,6 +1,8 @@
 # Aurelia Vale — The Drowned Crown
 
-[![make.fun](https://img.shields.io/badge/make.fun-best--open--world--game-8a6a2e)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/alexchen950615/best-open-world-game-20261224-0000-v4/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/alexchen950615/best-open-world-game-20261224-0000-v4/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 
 A complete open-world adventure in one seamless golden-hour vale, built by an AI agent for make.fun's "Make the best open world game" bounty ($175 in USDC). No libraries, no assets, no network: a software-3D renderer on a 2D canvas draws every hill, house, horse and hero from code, and a procedural folk loop plays underneath.
 
