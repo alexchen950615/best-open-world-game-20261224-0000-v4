@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aurelia Vale — The Drowned Crown</title>
+<meta name="description" content="Aurelia Vale: open-world adventure — foot, horse, sail and glider.">
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1d2b3a;font-family:Georgia,'Times New Roman',serif;-webkit-user-select:none;user-select:none}
+#game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.plate{background:rgba(36,25,15,.9);border:2px solid #c9a45c;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.45);color:#f7ead0}
+#logo-plate{position:absolute;top:14px;left:16px;padding:7px 16px 8px;pointer-events:none;z-index:5}
+#logo-title{font-size:23px;letter-spacing:3px;font-weight:bold;color:#ffe9b0;text-shadow:0 2px 3px #000;line-height:1}
+#logo-sub{font-size:11.5px;letter-spacing:2.6px;color:#e8cf9a;margin-top:3px;text-transform:uppercase}
+#dialogue-box{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:min(680px,92vw);padding:14px 20px 12px;z-index:8;display:none}
+#dialogue-name{font-size:15px;letter-spacing:1.6px;color:#ffd98a;text-transform:uppercase;margin-bottom:5px}
+#dialogue-text{font-size:18.5px;line-height:1.45;color:#fdf6e3;min-height:54px}
+#dialogue-hint{font-size:12.5px;color:#d8c493;text-align:right;margin-top:6px;letter-spacing:1px}
+#toast-stack{position:absolute;right:18px;bottom:190px;z-index:7;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{padding:8px 14px;font-size:15px;border-radius:8px}
+#region-banner{position:absolute;left:50%;top:21%;transform:translateX(-50%);text-align:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s}
+#region-name{font-size:44px;letter-spacing:6px;color:#fff3d6;text-shadow:0 3px 14px #000;font-variant:small-caps}
+#region-sub{font-size:15px;letter-spacing:3px;color:#ffe4ae;text-shadow:0 2px 6px #000;margin-top:2px;text-transform:uppercase}
+.screen{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(12,8,5,.55)}
+.screen-card{width:min(620px,94vw);max-height:92vh;overflow:auto;padding:30px 38px 26px;text-align:center}
+.screen h1{margin:0;font-size:52px;letter-spacing:5px;color:#ffe9b0;text-shadow:0 3px 10px #000;font-variant:small-caps;line-height:1.05}
+.screen h2{margin:6px 0 4px;font-size:17px;letter-spacing:4px;color:#e8cf9a;font-weight:normal;text-transform:uppercase}
+.screen p{font-size:16.5px;line-height:1.55;color:#f3e6c8;margin:12px 4px}
+.menu-btn{display:block;width:300px;max-width:86%;margin:10px auto;padding:12px 10px;font-family:inherit;font-size:19px;letter-spacing:2px;color:#2c1e0e;background:#e8c96a;border:2px solid #8a6a2e;border-radius:9px;cursor:pointer}
+.menu-btn:hover{background:#f4d98c}
+.menu-btn:disabled{opacity:.45;cursor:default}
+.keys-table{margin:14px auto 6px;border-collapse:collapse;font-size:15.5px;color:#f3e6c8;text-align:left}
+.keys-table td{padding:4px 14px 4px 6px;vertical-align:top}
+.keys-table td:first-child{color:#ffd98a;white-space:nowrap;font-weight:bold;letter-spacing:.5px}
+#craft-menu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);padding:20px 26px;z-index:15;display:none}
+#craft-menu h3{margin:0 0 4px;font-size:24px;letter-spacing:3px;color:#ffe9b0;font-variant:small-caps;text-align:center}
+#craft-menu .craft-note{text-align:center;font-size:13.5px;color:#d8c493;margin-bottom:12px}
+.recipe-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:1px solid rgba(201,164,92,.35);font-size:16px;color:#f7ead0}
+.recipe-row small{display:block;color:#d8c493;font-size:13px;margin-top:2px}
+.recipe-btn{font-family:inherit;font-size:15px;padding:7px 16px;border-radius:7px;border:1.5px solid #8a6a2e;background:#e8c96a;color:#2c1e0e;cursor:pointer}
+.recipe-btn:disabled{opacity:.4;cursor:default}
+#fishing-bar{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:min(460px,88vw);padding:14px 20px 16px;z-index:9;display:none;text-align:center}
+#fishing-label{font-size:16px;letter-spacing:2px;color:#ffe9b0;margin-bottom:9px}
+#fishing-track{position:relative;height:20px;border-radius:10px;background:#4d84a8;border:2px solid #c9a45c;overflow:hidden}
+#fishing-zone{position:absolute;top:0;bottom:0;background:rgba(255,217,120,.75)}
+#fishing-marker{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
+#touch-controls{position:absolute;inset:0;z-index:10;pointer-events:none;display:none}
+#touch-stick{position:absolute;left:26px;bottom:96px;width:128px;height:128px;border-radius:50%;background:rgba(30,20,12,.35);border:2px solid rgba(232,207,154,.6);pointer-events:auto;touch-action:none}
+#touch-knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(244,217,140,.85);border:2px solid #8a6a2e}
+.touch-btn{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(43,30,18,.55);border:2px solid rgba(232,207,154,.75);color:#ffe9b0;font-family:inherit;font-size:13px;letter-spacing:1px;pointer-events:auto;touch-action:none}
+#touch-attack{right:26px;bottom:150px}
+#touch-jump{right:104px;bottom:92px}
+#touch-use{right:26px;bottom:70px}
+#touch-map{right:104px;bottom:172px;width:52px;height:52px}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(transparent 62%,rgba(26,16,6,.34))}
+</style>
+</head>
+<body>
+<canvas id="game-canvas" width="1280" height="800"></canvas>
+<div id="vignette"></div>
+<div id="logo-plate" class="plate"><div id="logo-title">AURELIA VALE</div><div id="logo-sub">The Drowned Crown</div></div>
+<div id="region-banner"><div id="region-name">Hearthollow Vale</div><div id="region-sub">Discovered</div></div>
+<div id="dialogue-box" class="plate">
+  <div id="dialogue-name">Elder Mira</div>
+  <div id="dialogue-text">Welcome, traveller.</div>
+  <div id="dialogue-hint">E / Click — continue</div>
+</div>
+<div id="toast-stack"></div>
+<div id="fishing-bar" class="plate">
+  <div id="fishing-label">Wait for the tug… press F in the gold!</div>
+  <div id="fishing-track"><div id="fishing-zone"></div><div id="fishing-marker"></div></div>
+</div>
+<div id="craft-menu" class="plate">
+  <h3>Campfire Crafting</h3>
+  <div class="craft-note">Esc closes.</div>
+  <div id="craft-recipes"></div>
+</div>
+<div id="touch-controls">
+  <div id="touch-stick"><div id="touch-knob"></div></div>
+  <button class="touch-btn" id="touch-attack">SWORD</button>
+  <button class="touch-btn" id="touch-jump">JUMP</button>
+  <button class="touch-btn" id="touch-use">USE</button>
+  <button class="touch-btn" id="touch-map">MAP</button>
+</div>
+<div class="screen" id="title-screen">
+  <div class="screen-card plate">
+    <h1>Aurelia Vale</h1>
+    <h2>The Drowned Crown</h2>
+    <p>Foot, horseback, sail and glider. Relight the Beacon, face the Warden.</p>
+    <button class="menu-btn" id="btn-continue">Continue Journey</button>
+    <button class="menu-btn" id="btn-new-game">New Journey</button>
+    <button class="menu-btn" id="btn-how-to-play">How to Play</button>
+    <p style="font-size:13.5px;color:#cdb27e">WASD move · mouse drag look · E talk &amp; ride · click sword · K magic · M map</p>
+  </div>
+</div>
+<div class="screen" id="help-screen">
+  <div class="screen-card plate">
+    <h1 style="font-size:36px">How to Play</h1>
+    <table class="keys-table">
+      <tr><td>W A S D</td><td>Walk the vale (camera-relative)</td></tr>
+      <tr><td>Mouse drag</td><td>Look around · arrow keys · wheel zooms</td></tr>
+      <tr><td>Shift</td><td>Sprint · gallop</td></tr>
+      <tr><td>Space</td><td>Jump · hold falling to glide</td></tr>
+      <tr><td>E</td><td>Talk, ride, sail, open, light</td></tr>
+      <tr><td>Click / J</td><td>Sword swing (three-hit combo)</td></tr>
+      <tr><td>K / F</td><td>Magic bolt (mana) · F fishes at the shore</td></tr>
+      <tr><td>C / Q / H</td><td>Dodge roll · drink a potion · whistle your horse</td></tr>
+      <tr><td>M / Tab</td><td>Parchment map of the vale</td></tr>
+      <tr><td>P / Esc</td><td>Pause · close menus · N toggles music &amp; sound</td></tr>
+    </table>
+    <p>Follow the gold beam, or ignore it. Your journey saves itself.</p>
+    <button class="menu-btn" id="btn-help-back">Back</button>
+  </div>
+</div>
+<div class="screen" id="pause-screen">
+  <div class="screen-card plate">
+    <h1 style="font-size:38px">Paused</h1>
+    <h2>The vale holds its breath</h2>
+    <button class="menu-btn" id="btn-resume">Resume</button>
+    <button class="menu-btn" id="btn-pause-help">How to Play</button>
+    <button class="menu-btn" id="btn-pause-title">Save &amp; Title Screen</button>
+  </div>
+</div>
+<div class="screen" id="death-screen">
+  <div class="screen-card plate">
+    <h1 style="font-size:40px">The Vale Claims You</h1>
+    <h2>But the hearth still burns</h2>
+    <p id="death-text">You wake by the Hearthollow well, pockets lighter.</p>
+    <button class="menu-btn" id="btn-revive">Wake at the Village</button>
+  </div>
+</div>
+<script src="src/world-terrain.js"></script>
+<script src="src/render-engine.js"></script>
+<script src="src/render-props.js"></script>
+<script src="src/characters-actors.js"></script>
+<script src="src/quests-dialogue.js"></script>
+<script src="src/hud-map.js"></script>
+<script src="src/audio-music.js"></script>
+<script src="src/input-controls.js"></script>
+<script src="src/save-game.js"></script>
+<script src="src/game-main.js"></script>
+</body>
+</html>
